@@ -1,0 +1,8 @@
+[general]
+enabled=yes
+pretty=no
+
+[ark-lab]
+type=user
+read_only=no
+password=REPLACE_WITH_DIFFERENT_ARI_PASSWORD

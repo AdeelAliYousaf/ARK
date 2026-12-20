@@ -1,0 +1,4 @@
+; The owner's SIP account can register and receive calls.
+; It has no dialplan route for calling other destinations.
+[ark-owner-restricted]
+exten => _.,1,Hangup(21)

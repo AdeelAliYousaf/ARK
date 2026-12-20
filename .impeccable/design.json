@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T18:26:25.078Z",
+  "title": "Design System: ARK",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Warm porcelain",
+        "canonical": "#f4f3ef",
+        "tonalRamp": [
+          "oklch(15% 0.001 95.1)",
+          "oklch(26% 0.003 95.1)",
+          "oklch(38% 0.004 95.1)",
+          "oklch(50% 0.005 95.1)",
+          "oklch(62% 0.005 95.1)",
+          "oklch(74% 0.004 95.1)",
+          "oklch(86% 0.002 95.1)",
+          "oklch(95% 0.001 95.1)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Soft porcelain",
+        "canonical": "#fcfbf8",
+        "tonalRamp": [
+          "oklch(15% 0.001 91.4)",
+          "oklch(26% 0.002 91.4)",
+          "oklch(38% 0.003 91.4)",
+          "oklch(50% 0.004 91.4)",
+          "oklch(62% 0.004 91.4)",
+          "oklch(74% 0.003 91.4)",
+          "oklch(86% 0.002 91.4)",
+          "oklch(95% 0.001 91.4)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Control white",
+        "canonical": "#fff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(62% 0.000 0)",
+          "oklch(74% 0.000 0)",
+          "oklch(86% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1e2630",
+        "tonalRamp": [
+          "oklch(15% 0.005 254.2)",
+          "oklch(26% 0.011 254.2)",
+          "oklch(38% 0.016 254.2)",
+          "oklch(50% 0.020 254.2)",
+          "oklch(62% 0.022 254.2)",
+          "oklch(74% 0.016 254.2)",
+          "oklch(86% 0.010 254.2)",
+          "oklch(95% 0.004 254.2)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate text",
+        "canonical": "#585f66",
+        "tonalRamp": [
+          "oklch(15% 0.003 248.1)",
+          "oklch(26% 0.007 248.1)",
+          "oklch(38% 0.011 248.1)",
+          "oklch(50% 0.013 248.1)",
+          "oklch(62% 0.014 248.1)",
+          "oklch(74% 0.010 248.1)",
+          "oklch(86% 0.006 248.1)",
+          "oklch(95% 0.003 248.1)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Warm hairline",
+        "canonical": "#deddd6",
+        "tonalRamp": [
+          "oklch(15% 0.002 100.0)",
+          "oklch(26% 0.005 100.0)",
+          "oklch(38% 0.007 100.0)",
+          "oklch(50% 0.009 100.0)",
+          "oklch(62% 0.009 100.0)",
+          "oklch(74% 0.007 100.0)",
+          "oklch(86% 0.004 100.0)",
+          "oklch(95% 0.002 100.0)"
+        ]
+      },
+      "nav": {
+        "role": "neutral",
+        "displayName": "Midnight blue",
+        "canonical": "#171f2b",
+        "tonalRamp": [
+          "oklch(15% 0.006 258.3)",
+          "oklch(26% 0.013 258.3)",
+          "oklch(38% 0.020 258.3)",
+          "oklch(50% 0.023 258.3)",
+          "oklch(62% 0.026 258.3)",
+          "oklch(74% 0.019 258.3)",
+          "oklch(86% 0.012 258.3)",
+          "oklch(95% 0.005 258.3)"
+        ]
+      },
+      "nav-text": {
+        "role": "neutral",
+        "displayName": "Rail text",
+        "canonical": "#f6f3ee",
+        "tonalRamp": [
+          "oklch(15% 0.002 80.7)",
+          "oklch(26% 0.004 80.7)",
+          "oklch(38% 0.006 80.7)",
+          "oklch(50% 0.007 80.7)",
+          "oklch(62% 0.007 80.7)",
+          "oklch(74% 0.005 80.7)",
+          "oklch(86% 0.003 80.7)",
+          "oklch(95% 0.001 80.7)"
+        ]
+      },
+      "nav-muted": {
+        "role": "neutral",
+        "displayName": "Rail metadata",
+        "canonical": "#a6afbb",
+        "tonalRamp": [
+          "oklch(15% 0.005 255.6)",
+          "oklch(26% 0.010 255.6)",
+          "oklch(38% 0.015 255.6)",
+          "oklch(50% 0.018 255.6)",
+          "oklch(62% 0.020 255.6)",
+          "oklch(74% 0.014 255.6)",
+          "oklch(86% 0.009 255.6)",
+          "oklch(95% 0.004 255.6)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Burnt orange",
+        "canonical": "#a4381d",
+        "tonalRamp": [
+          "oklch(15% 0.036 35.0)",
+          "oklch(26% 0.074 35.0)",
+          "oklch(38% 0.111 35.0)",
+          "oklch(50% 0.133 35.0)",
+          "oklch(62% 0.148 35.0)",
+          "oklch(74% 0.107 35.0)",
+          "oklch(86% 0.067 35.0)",
+          "oklch(95% 0.030 35.0)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Deep burnt orange",
+        "canonical": "#872d17",
+        "tonalRamp": [
+          "oklch(15% 0.031 34.8)",
+          "oklch(26% 0.064 34.8)",
+          "oklch(38% 0.096 34.8)",
+          "oklch(50% 0.115 34.8)",
+          "oklch(62% 0.128 34.8)",
+          "oklch(74% 0.092 34.8)",
+          "oklch(86% 0.058 34.8)",
+          "oklch(95% 0.026 34.8)"
+        ]
+      },
+      "tint": {
+        "role": "secondary",
+        "displayName": "Pale clay",
+        "canonical": "#f6e8e0",
+        "tonalRamp": [
+          "oklch(15% 0.004 52.0)",
+          "oklch(26% 0.009 52.0)",
+          "oklch(38% 0.014 52.0)",
+          "oklch(50% 0.017 52.0)",
+          "oklch(62% 0.019 52.0)",
+          "oklch(74% 0.013 52.0)",
+          "oklch(86% 0.008 52.0)",
+          "oklch(95% 0.004 52.0)"
+        ]
+      },
+      "good": {
+        "role": "status",
+        "displayName": "Success green",
+        "canonical": "#28704e",
+        "tonalRamp": [
+          "oklch(15% 0.022 159.6)",
+          "oklch(26% 0.045 159.6)",
+          "oklch(38% 0.068 159.6)",
+          "oklch(50% 0.082 159.6)",
+          "oklch(62% 0.091 159.6)",
+          "oklch(74% 0.065 159.6)",
+          "oklch(86% 0.041 159.6)",
+          "oklch(95% 0.018 159.6)"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Brick",
+        "canonical": "#923622",
+        "tonalRamp": [
+          "oklch(15% 0.031 33.9)",
+          "oklch(26% 0.064 33.9)",
+          "oklch(38% 0.097 33.9)",
+          "oklch(50% 0.116 33.9)",
+          "oklch(62% 0.129 33.9)",
+          "oklch(74% 0.093 33.9)",
+          "oklch(86% 0.058 33.9)",
+          "oklch(95% 0.026 33.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Welcome display",
+        "purpose": "Heading in the welcome aperture."
+      },
+      "headline": {
+        "displayName": "Workspace title",
+        "purpose": "Intelligence, Voice, and Activity page titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Conversation and supporting copy."
+      },
+      "control": {
+        "displayName": "Control label",
+        "purpose": "Primary and secondary buttons."
+      },
+      "technical": {
+        "displayName": "Technical",
+        "purpose": "Code, endpoints, and technical paths."
+      }
+    },
+    "shadows": [
+      {
+        "name": "composer",
+        "value": "0 4px 12px #252a3510",
+        "purpose": "Gently lifts the white composer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-hover",
+        "value": "160ms",
+        "purpose": "Color transitions on actions and rail navigation."
+      },
+      {
+        "name": "switch-travel",
+        "value": "150ms",
+        "purpose": "Switch thumb movement."
+      },
+      {
+        "name": "audio-meter",
+        "value": "70ms linear",
+        "purpose": "Audio bar response to live input. Reduced motion holds the bars still."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "(min-width: 1440px)"
+      },
+      {
+        "name": "desktop",
+        "value": "(max-width: 1000px)"
+      },
+      {
+        "name": "compact-rail",
+        "value": "(max-width: 800px)"
+      },
+      {
+        "name": "compact-workspace",
+        "value": "(max-width: 620px)"
+      },
+      {
+        "name": "bottom-navigation",
+        "value": "(max-width: 420px)"
+      },
+      {
+        "name": "short-desktop",
+        "value": "(max-height: 680px) and (min-width: 621px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Commit the main action.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Save settings</button>",
+      "css": ".ds-primary{box-sizing:border-box;min-height:37px;padding:0 12px;border:1px solid var(--border,#deddd6);border-radius:7px;font:780 12px 'Manrope Variable','Segoe UI',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 160ms,border-color 160ms;background:var(--accent,#a4381d);color:#fff9f4;border-color:var(--accent,#a4381d)}.ds-primary:hover:not(:disabled){background:var(--accent-hover,#872d17);border-color:var(--accent-hover,#872d17)}.ds-primary:focus-visible{outline:2px solid var(--accent,#a4381d);outline-offset:3px}.ds-primary:active:not(:disabled){filter:brightness(.94)}.ds-primary:disabled{opacity:.49;cursor:default}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Offer a supporting action.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Preview voice</button>",
+      "css": ".ds-secondary{box-sizing:border-box;min-height:37px;padding:0 12px;border:1px solid var(--border,#deddd6);border-radius:7px;font:780 12px 'Manrope Variable','Segoe UI',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 160ms,border-color 160ms;background:var(--white,#fff);color:#394551}.ds-secondary:hover:not(:disabled){background:#f0eee9;border-color:#bebbb2}.ds-secondary:focus-visible{outline:2px solid var(--accent,#a4381d);outline-offset:3px}.ds-secondary:active:not(:disabled){filter:brightness(.94)}.ds-secondary:disabled{opacity:.49;cursor:default}"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Choose a setting from a native menu.",
+      "html": "<select class=\"ds-select\" aria-label=\"Provider\"><option>Kokoro · offline</option><option>Windows SAPI</option></select>",
+      "css": ".ds-select{box-sizing:border-box;width:100%;min-height:37px;border:1px solid #c7c9c3;border-radius:7px;background:var(--white,#fff);color:var(--text,#1e2630);padding:7px 9px;text-overflow:ellipsis;font:14px 'Manrope Variable','Segoe UI',sans-serif}.ds-select:focus-visible{outline:2px solid var(--accent,#a4381d);outline-offset:3px}"
+    },
+    {
+      "name": "Current Navigation Item",
+      "kind": "nav",
+      "refersTo": "navigation-item-active",
+      "description": "Mark the current workspace on the dark rail.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><button type=\"button\" class=\"ds-nav-item\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M21 11.5a7.5 7.5 0 0 1-7.5 7.5H3l2.5-4.5A7.5 7.5 0 1 1 21 11.5Z\"/></svg>Command Center</button></nav>",
+      "css": ".ds-nav{padding:8px;background:var(--nav,#171f2b)}.ds-nav-item{box-sizing:border-box;display:flex;align-items:center;gap:11px;min-height:42px;padding:0 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#bac2ce;font:650 13px 'Manrope Variable','Segoe UI',sans-serif;cursor:pointer;transition:background-color 160ms,color 160ms}.ds-nav-item:hover{background:#222c3b;color:var(--nav-text,#f6f3ee)}.ds-nav-item[aria-current=page]{background:#2b3545;border-color:#455165;color:var(--nav-text,#f6f3ee)}.ds-nav-item[aria-current=page] svg{color:#f3a181}.ds-nav-item:focus-visible{outline:2px solid #f1a17f;outline-offset:3px}"
+    },
+    {
+      "name": "Capability Chip",
+      "kind": "chip",
+      "refersTo": "capability-chip",
+      "description": "Display a model capability.",
+      "html": "<span class=\"ds-chip\">completion</span>",
+      "css": ".ds-chip{display:inline-block;padding:2px 6px;border-radius:4px;background:#eaeae4;color:#45515a;font:11px 'Manrope Variable','Segoe UI',sans-serif}"
+    },
+    {
+      "name": "Settings Surface",
+      "kind": "card",
+      "refersTo": "settings-surface",
+      "description": "Hold related settings or runtime facts in ruled rows.",
+      "html": "<dl class=\"ds-settings\"><div class=\"ds-setting\"><dt>Context window</dt><dd>4,096 tokens</dd></div><div class=\"ds-setting\"><dt>Response limit</dt><dd>768 tokens</dd></div></dl>",
+      "css": ".ds-settings{margin:0;border:1px solid var(--border,#deddd6);border-radius:10px;background:var(--panel,#fcfbf8);color:var(--text,#1e2630);font:12px 'Manrope Variable','Segoe UI',sans-serif}.ds-setting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:11px 17px}.ds-setting+.ds-setting{border-top:1px solid var(--border,#deddd6)}.ds-setting dt{color:var(--muted,#585f66);font-weight:700}.ds-setting dd{margin:0}"
+    },
+    {
+      "name": "Conversation Composer",
+      "kind": "custom",
+      "refersTo": "composer",
+      "description": "Write and submit a conversation turn.",
+      "html": "<div class=\"ds-composer\"><textarea class=\"ds-message\" aria-label=\"Message ARK\" placeholder=\"Message ARK…\"></textarea><button type=\"button\" class=\"ds-send\" disabled>Send</button></div>",
+      "css": ".ds-composer{display:flex;align-items:end;gap:7px;padding:9px;border:1px solid #c9c8bf;border-radius:11px;background:var(--white,#fff);box-shadow:0 4px 12px #252a3510}.ds-composer:focus-within{border-color:#b9775e}.ds-message{box-sizing:border-box;width:100%;min-width:0;min-height:50px;max-height:145px;field-sizing:content;resize:none;overflow-y:auto;border:0;outline:0;color:var(--text,#1e2630);background:transparent;padding:8px;font:14px/1.55 'Manrope Variable','Segoe UI',sans-serif;caret-color:var(--accent,#a4381d)}.ds-message::placeholder{color:#646c72}.ds-send{box-sizing:border-box;min-height:37px;padding:0 12px;border:1px solid var(--border,#deddd6);border-radius:7px;font:780 12px 'Manrope Variable','Segoe UI',sans-serif;white-space:nowrap;cursor:pointer;transition:background-color 160ms,border-color 160ms;min-width:76px;background:var(--accent,#a4381d);color:#fff9f4;border-color:var(--accent,#a4381d)}.ds-send:hover:not(:disabled){background:var(--accent-hover,#872d17);border-color:var(--accent-hover,#872d17)}.ds-send:focus-visible{outline:2px solid var(--accent,#a4381d);outline-offset:3px}.ds-send:active:not(:disabled){filter:brightness(.94)}.ds-send:disabled{opacity:.49;cursor:default}"
+    }
+  ],
+  "narrative": {
+    "northStar": "An instrument for thinking and talking",
+    "overview": "ARK is a calm desktop workspace for conversation. Warm porcelain gives reading and writing room to breathe. Midnight blue frames navigation and the welcome image, while burnt orange gives actions and live voice states a clear visual signal.\n\nThe optical aperture is the signature. The welcome view pairs a single titanium, dark-glass, and orange aperture with a prompt to start working. Once a thread begins, the reply and composer take over. Settings and Activity use quiet, ruled rows.",
+    "keyCharacteristics": [
+      "Warm work surfaces framed by a midnight-blue rail.",
+      "Compact Manrope controls and readable conversation text.",
+      "An optical aperture in the welcome view and a visible live audio meter."
+    ],
+    "dos": [
+      "Do use burnt orange for primary actions and active voice feedback.",
+      "Do keep the composer visible while the conversation thread scrolls.",
+      "Do use text with status indicators when the available layout supports it.",
+      "Do preserve keyboard focus visibility and the reduced-motion audio treatment."
+    ],
+    "donts": [
+      "Don't repeat welcome artwork across conversation turns or settings.",
+      "Don't stack shadows on the ruled settings and Activity surfaces.",
+      "Don't add decorative status badges to navigation or event rows."
+    ]
+  }
+}

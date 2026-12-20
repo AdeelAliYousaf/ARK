@@ -1,0 +1,31 @@
+; Copy into a dedicated Asterisk lab configuration.
+; Replace the bind address with the Linux host tailnet IPv4 address.
+[ark-private]
+type=transport
+protocol=udp
+bind=TAILNET_IPV4:5060
+
+[ark-owner]
+type=endpoint
+transport=ark-private
+context=ark-owner-restricted
+disallow=all
+allow=ulaw,alaw
+auth=ark-owner-auth
+aors=ark-owner
+direct_media=no
+force_rport=yes
+rewrite_contact=yes
+rtp_symmetric=yes
+
+[ark-owner-auth]
+type=auth
+auth_type=userpass
+username=ark-owner
+password=REPLACE_WITH_UNIQUE_SIP_PASSWORD
+
+[ark-owner]
+type=aor
+max_contacts=1
+remove_existing=yes
+qualify_frequency=60

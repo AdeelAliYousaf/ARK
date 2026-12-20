@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "model": "qwen3.5:4b",
+  "context_length": 4096,
+  "response_tokens": 768,
+  "temperature": 0.4,
+  "keep_alive_seconds": 1800,
+  "cpu_only": false,
+  "gpu_layers": 16,
+  "cpu_threads": 3,
+  "base_url": "http://127.0.0.1:11434",
+  "internet": {
+    "enabled": true,
+    "mode": "auto",
+    "searxng_url": null,
+    "duckduckgo_fallback": true,
+    "timeout_seconds": 35,
+    "cache_seconds": 300
+  }
+}

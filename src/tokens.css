@@ -1,0 +1,20 @@
+:root {
+  color-scheme: light;
+  font-family: "Manrope Variable", "Segoe UI", sans-serif;
+  --canvas: #f4f3ef;
+  --panel: #fcfbf8;
+  --white: #fff;
+  --text: #1e2630;
+  --muted: #585f66;
+  --border: #deddd6;
+  --nav: #171f2b;
+  --nav-text: #f6f3ee;
+  --nav-muted: #a6afbb;
+  --accent: #a4381d;
+  --accent-hover: #872d17;
+  --tint: #f6e8e0;
+  --good: #28704e;
+  --danger: #923622;
+  --radius: 10px;
+  --content: 1000px;
+}

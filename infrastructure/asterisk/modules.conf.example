@@ -1,0 +1,8 @@
+[modules]
+autoload=yes
+noload => chan_iax2.so
+noload => chan_mgcp.so
+noload => chan_skinny.so
+noload => chan_ooh323.so
+noload => res_snmp.so
+noload => res_pjsip_transport_websocket.so

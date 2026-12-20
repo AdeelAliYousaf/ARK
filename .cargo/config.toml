@@ -1,0 +1,11 @@
+[env]
+GGML_NATIVE = "OFF"
+# Whisper must use the same static C++ runtime as the Windows Sherpa-ONNX SDK.
+CMAKE_POLICY_DEFAULT_CMP0091 = "NEW"
+CMAKE_MSVC_RUNTIME_LIBRARY = "MultiThreaded"
+CMAKE_C_FLAGS = ""
+CMAKE_CXX_FLAGS = "/utf-8"
+# Keep native inference optimized in both debug and release ARK builds.
+CMAKE_BUILD_TYPE = "Release"
+CMAKE_C_FLAGS_RELEASE = "/O2 /Ob2 /DNDEBUG"
+CMAKE_CXX_FLAGS_RELEASE = "/O2 /Ob2 /DNDEBUG"

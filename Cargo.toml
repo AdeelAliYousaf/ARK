@@ -1,0 +1,15 @@
+[workspace]
+members = ["src-tauri", "crates/ark-core"]
+resolver = "3"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
+
+[profile.dev.package.libbz2-rs-sys]
+opt-level = 2
+
+# Verify the local model without spending tens of seconds hashing it in debug builds.
+[profile.dev.package."sha2:0.10.9"]
+opt-level = 2
