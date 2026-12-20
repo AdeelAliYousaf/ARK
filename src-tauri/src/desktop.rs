@@ -22,6 +22,7 @@ pub(crate) struct Desktop {
     memory: Result<ark_core::memory::Memory, String>,
     active: Mutex<Option<Operation>>,
     background: Mutex<Option<CancellationToken>>,
+    recent_internet: Mutex<Option<(String, String)>>,
     preload: Mutex<Option<(String, CancellationToken)>>,
     mic_muted: AtomicBool,
 }
@@ -345,6 +346,16 @@ async fn generate(
     let mut runtime = state.runtime(None, false, memory);
     runtime.internet_mode = internet.mode;
     runtime.internet_disabled = internet.disabled;
+    if let Ok(previous) = state.recent_internet.lock()
+        && let Some((previous_question, public_query)) = previous.as_ref()
+        && messages
+            .iter()
+            .rev()
+            .nth(2)
+            .is_some_and(|message| &message.content == previous_question)
+    {
+        runtime.previous_public_query = Some(public_query.clone());
+    }
     runtime.internet_observer = internet_output.map(|channel| {
         std::sync::Arc::new(move |event| {
             let _ = channel.send(event);
@@ -369,6 +380,12 @@ async fn generate(
         .await;
     match result {
         Ok(mut metrics) => {
+            if let Ok(mut previous) = state.recent_internet.lock() {
+                *previous = metrics
+                    .research
+                    .as_ref()
+                    .map(|report| (question.to_owned(), report.query.clone()));
+            }
             #[cfg(windows)]
             crate::calling::reply_completed(&app);
             #[cfg(windows)]
@@ -376,6 +393,10 @@ async fn generate(
                 answer.push_str(&tail);
                 output.send(tail).map_err(|_| Error::Receiver.to_string())?;
             }
+            metrics.citation_warning = metrics
+                .research
+                .as_ref()
+                .and_then(|report| report.citation_warning(&answer));
             tracing::info!(
                 tokens = metrics.eval_count,
                 duration_ns = metrics.total_duration,
@@ -667,6 +688,7 @@ pub fn run() {
                     ollama,
                     active: Mutex::new(None),
                     background: Mutex::new(None),
+                    recent_internet: Mutex::new(None),
                     preload: Mutex::new(None),
                     mic_muted: AtomicBool::new(false),
                 })

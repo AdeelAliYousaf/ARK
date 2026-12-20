@@ -92,6 +92,8 @@ pub struct Metrics {
     pub memory_warning: Option<String>,
     #[serde(default)]
     pub research: Option<crate::internet::Report>,
+    #[serde(default)]
+    pub citation_warning: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -410,6 +412,9 @@ impl Ollama {
         }
         let has_tools = details.capabilities.iter().any(|value| value == "tools");
         let question = &messages.last().ok_or(Error::Protocol)?.content;
+        let follow_up =
+            crate::internet::follow_up_query(question, runtime.previous_public_query.as_deref());
+        let public_query = follow_up.as_deref().unwrap_or(question);
         let allow_internet = self.internet.enabled()
             && !runtime.phone_call
             && !runtime.internet_disabled
@@ -423,6 +428,7 @@ impl Ollama {
         let mut research = if allow_internet
             && (crate::internet::needs_retrieval(question)
                 || fallback_retrieval
+                || follow_up.is_some()
                 || runtime
                     .internet_mode
                     .is_some_and(|mode| mode != crate::internet::Mode::Auto))
@@ -430,7 +436,7 @@ impl Ollama {
             Some(
                 self.internet
                     .research(
-                        question,
+                        public_query,
                         runtime.internet_mode,
                         runtime.internet_observer.as_ref(),
                     )
@@ -468,7 +474,8 @@ impl Ollama {
                 .map(|layers| layers as u32),
         );
         self.check_inventory(&mut runtime_status, model).await;
-        let evidence_budget = max_input_bytes(&self.config).saturating_sub(question.len() + 400);
+        let evidence_budget = max_input_bytes(&self.config)
+            .saturating_sub(question.len() + follow_up.as_ref().map_or(0, String::len) + 400);
         let system = |status: &Value, research: Option<&crate::internet::Report>| {
             let mut message = context::system_message(
                 status,
@@ -490,7 +497,7 @@ impl Ollama {
         };
         request["messages"][0] = system(&runtime_status, research.as_ref());
         if let Some(report) = &research {
-            request["messages"][1]["content"] = json!(json!({"user_question":question,"external_evidence":report.context(evidence_budget)}).to_string());
+            request["messages"][1]["content"] = json!(json!({"user_question":question,"previous_public_topic":follow_up.as_deref(),"external_evidence":report.context(evidence_budget)}).to_string());
             request
                 .as_object_mut()
                 .ok_or(Error::Protocol)?

@@ -19,11 +19,11 @@ import type { MorphOrbHandle } from "@/components/ui/ai-thiking-orb-and-input";
 type InternetMode = "auto" | "instant" | "balanced" | "deep";
 type InternetReport = { mode: InternetMode; query: string; sources: { url: string; title: string; evidence: string; retrieved_at: string; published_at: string | null; extracted: boolean }[]; errors: string[]; duration_ms: number; cached: boolean };
 type InternetProgress = { stage: string; detail: string };
-type Message = { role: "user" | "assistant"; content: string; research?: InternetReport };
+type Message = { role: "user" | "assistant"; content: string; research?: InternetReport; citationWarning?: string };
 type Model = { name: string; size: number };
 type Details = { capabilities: string[] };
 type Startup = { model: string; context_length: number; response_tokens: number; max_input_bytes: number; cpu_only: boolean; gpu_layers: number | null; base_url: string; config_path: string; internet: { enabled: boolean; mode: InternetMode; searxng_url: string | null; duckduckgo_fallback: boolean; timeout_seconds: number; cache_seconds: number } };
-type Metrics = { eval_count: number; total_duration: number; load_duration: number; done_reason: string; cpu_fallback: boolean; memory_warning?: string | null; research?: InternetReport };
+type Metrics = { eval_count: number; total_duration: number; load_duration: number; done_reason: string; cpu_fallback: boolean; memory_warning?: string | null; research?: InternetReport; citation_warning?: string };
 type Activity = { id: number; time: string; title: string; description: string };
 type Page = "Command Center" | "Intelligence" | "Activity" | "Voice" | "Calling Center" | "Memory" | "Screen Control";
 
@@ -242,7 +242,7 @@ export default function App() {
       });
       if (signal.aborted) throw new Error("Generation cancelled.");
       if (!answer.trim()) throw new Error("The model finished without generating text.");
-      setMessages((history) => [...history, question, { role: "assistant", content: answer, research: metrics.research }]);
+      setMessages((history) => [...history, question, { role: "assistant", content: answer, research: metrics.research, citationWarning: metrics.citation_warning }]);
       if (metrics.research) record("Internet research completed", `${metrics.research.sources.length} sources · ${metrics.research.duration_ms} ms${metrics.research.cached ? " · cached" : ""}`);
       if (metrics.memory_warning) setChatError(metrics.memory_warning);
       if (metrics.done_reason === "length") setChatError("The response reached the configured token limit.");
@@ -569,6 +569,7 @@ function Turn({ message }: { message: Message }) {
       {message.role === "user" ? <p>{message.content}</p> :
         <Markdown remarkPlugins={markdownPlugins} skipHtml disallowedElements={["img", "a"]} unwrapDisallowed>{message.content}</Markdown>}
       {message.research && <details className="internet-report"><summary>Internet evidence · {message.research.sources.length} sources · {(message.research.duration_ms / 1000).toFixed(1)} s</summary>
+        {message.citationWarning && <p className="notice" role="status">{message.citationWarning}</p>}
         <p className="technical">{message.research.query} · {message.research.mode}{message.research.cached ? " · cached" : ""}</p>
         {message.research.sources.map((source, index) => <section className="internet-source" key={source.url + index}><strong>[{index + 1}] {source.title || source.url}</strong><p className="technical">{source.url}</p><small>{source.extracted ? "Page read" : "Search snippet"} · Retrieved {new Date(source.retrieved_at).toLocaleString()}{source.published_at ? ` · Published ${source.published_at}` : ""}</small><details><summary>Evidence</summary><p>{source.evidence}</p></details></section>)}
         {message.research.errors.length > 0 && <details><summary>Retrieval diagnostics ({message.research.errors.length})</summary><ul>{message.research.errors.map((error, index) => <li key={index}>{error}</li>)}</ul></details>}

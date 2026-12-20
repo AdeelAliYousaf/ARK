@@ -40,6 +40,8 @@ pub struct RuntimeContext {
     pub internet_mode: Option<crate::internet::Mode>,
     #[serde(skip)]
     pub internet_disabled: bool,
+    #[serde(skip)]
+    pub previous_public_query: Option<String>,
 }
 
 #[derive(Serialize)]

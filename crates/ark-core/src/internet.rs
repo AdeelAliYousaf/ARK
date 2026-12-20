@@ -97,6 +97,22 @@ pub struct Progress {
 }
 pub type Observer = Arc<dyn Fn(Progress) + Send + Sync>;
 type ResearchCache = HashMap<(String, Mode), (Instant, Report)>;
+#[derive(Clone)]
+struct CachedPage {
+    source: Source,
+    etag: Option<reqwest::header::HeaderValue>,
+    last_modified: Option<reqwest::header::HeaderValue>,
+    stored: Instant,
+}
+
+struct Fetched {
+    url: Url,
+    text: String,
+    etag: Option<reqwest::header::HeaderValue>,
+    last_modified: Option<reqwest::header::HeaderValue>,
+    not_modified: bool,
+    cacheable: bool,
+}
 
 #[derive(Clone)]
 pub struct Engine {
@@ -104,6 +120,7 @@ pub struct Engine {
     local: Client,
     settings: Settings,
     cache: Arc<Mutex<ResearchCache>>,
+    pages: Arc<Mutex<HashMap<String, CachedPage>>>,
 }
 #[derive(Clone, Deserialize)]
 struct Hit {
@@ -380,6 +397,29 @@ pub(crate) fn ambiguous_fact_request(question: &str) -> bool {
         .iter()
         .any(|prefix| q.starts_with(prefix))
 }
+
+pub(crate) fn follow_up_query(question: &str, previous: Option<&str>) -> Option<String> {
+    let q = question.trim().to_lowercase();
+    let previous = previous?;
+    if ![
+        "and ",
+        "what about ",
+        "how about ",
+        "what of ",
+        "compare ",
+        "any updates",
+    ]
+    .iter()
+    .any(|prefix| q.starts_with(prefix))
+        || ["rewrite", "translate", "summarize"]
+            .iter()
+            .any(|word| q.contains(word))
+    {
+        return None;
+    }
+    let combined = format!("{previous} {question}");
+    eligible(&combined).then_some(combined)
+}
 fn choose_mode(mode: Mode, question: &str) -> Mode {
     if mode != Mode::Auto {
         return mode;
@@ -589,6 +629,7 @@ impl Engine {
                 .map_err(|_| "Local search client initialization failed.")?,
             settings,
             cache: Default::default(),
+            pages: Default::default(),
         })
     }
     pub fn enabled(&self) -> bool {
@@ -601,7 +642,8 @@ impl Engine {
         public: bool,
         expected: &[&str],
         respect_robots: bool,
-    ) -> Result<(Url, String), String> {
+        cached: Option<&CachedPage>,
+    ) -> Result<Fetched, String> {
         for _ in 0..=4 {
             if public {
                 url = public_url(url.as_str())?;
@@ -609,11 +651,33 @@ impl Engine {
             if respect_robots {
                 self.check_robots(&url).await?;
             }
-            let response = client
-                .get(url.clone())
+            let mut request = client.get(url.clone());
+            let validator = cached.filter(|entry| entry.source.url == url.as_str());
+            if let Some(entry) = validator {
+                if let Some(etag) = &entry.etag {
+                    request = request.header(reqwest::header::IF_NONE_MATCH, etag);
+                }
+                if let Some(modified) = &entry.last_modified {
+                    request = request.header(reqwest::header::IF_MODIFIED_SINCE, modified);
+                }
+            }
+            let response = request
                 .send()
                 .await
                 .map_err(|_| "Network request failed or was blocked.")?;
+            if response.status() == reqwest::StatusCode::NOT_MODIFIED {
+                if let Some(entry) = validator {
+                    return Ok(Fetched {
+                        url,
+                        text: String::new(),
+                        etag: entry.etag.clone(),
+                        last_modified: entry.last_modified.clone(),
+                        not_modified: true,
+                        cacheable: true,
+                    });
+                }
+                return Err("Unexpected conditional HTTP response.".into());
+            }
             if public && response.status().is_redirection() {
                 let location = response
                     .headers()
@@ -644,6 +708,23 @@ impl Engine {
             {
                 return Err("Response exceeds size limit.".into());
             }
+            let etag = response.headers().get(reqwest::header::ETAG).cloned();
+            let last_modified = response
+                .headers()
+                .get(reqwest::header::LAST_MODIFIED)
+                .cloned();
+            let cacheable = !response
+                .headers()
+                .get(reqwest::header::CACHE_CONTROL)
+                .and_then(|value| value.to_str().ok())
+                .is_some_and(|value| {
+                    value.split(',').any(|directive| {
+                        matches!(
+                            directive.trim().to_ascii_lowercase().as_str(),
+                            "no-store" | "private"
+                        )
+                    })
+                });
             let mut stream = response.bytes_stream();
             let mut body = Vec::new();
             while let Some(chunk) = stream.next().await {
@@ -653,7 +734,14 @@ impl Engine {
                 }
                 body.extend_from_slice(&chunk);
             }
-            return Ok((url, String::from_utf8_lossy(&body).into_owned()));
+            return Ok(Fetched {
+                url,
+                text: String::from_utf8_lossy(&body).into_owned(),
+                etag,
+                last_modified,
+                not_modified: false,
+                cacheable,
+            });
         }
         Err("Redirect limit reached.".into())
     }
@@ -696,14 +784,14 @@ impl Engine {
                 .append_pair("q", query)
                 .append_pair("format", "json");
             let result = self
-                .body(&self.local, url, false, &["application/json"], false)
+                .body(&self.local, url, false, &["application/json"], false, None)
                 .await
-                .and_then(|(_, body)| {
+                .and_then(|body| {
                     #[derive(Deserialize)]
                     struct Results {
                         results: Vec<Hit>,
                     }
-                    serde_json::from_str::<Results>(&body)
+                    serde_json::from_str::<Results>(&body.text)
                         .map(|r| r.results)
                         .map_err(|_| "Invalid SearXNG response.".into())
                 });
@@ -717,11 +805,11 @@ impl Engine {
             let mut url = Url::parse("https://html.duckduckgo.com/html/").unwrap();
             url.query_pairs_mut().append_pair("q", query);
             match self
-                .body(&self.public, url, true, &["text/html"], false)
+                .body(&self.public, url, true, &["text/html"], false, None)
                 .await
             {
-                Ok((_, body)) => {
-                    let hits = parse_ddg(&body);
+                Ok(body) => {
+                    let hits = parse_ddg(&body.text);
                     if hits.is_empty() {
                         errors.push(
                             "DuckDuckGo returned no extractable results (possibly rate limited)."
@@ -749,31 +837,64 @@ impl Engine {
         };
         let result = async {
             let url = public_url(&source.url)?;
-            let (final_url, body) = self
+            let cache_key = url.to_string();
+            let cached = self.pages.lock().ok().and_then(|mut pages| {
+                pages.retain(|_, page| {
+                    page.stored.elapsed() < Duration::from_secs(self.settings.cache_seconds)
+                });
+                pages.get(&cache_key).cloned()
+            });
+            let fetched = self
                 .body(
                     &self.public,
                     url,
                     true,
                     &["text/html", "application/xhtml+xml", "text/plain"],
                     true,
+                    cached.as_ref(),
                 )
                 .await?;
-            let (title, content, date) = parse_page(&body);
-            let content = if content.is_empty() && !body.contains('<') {
-                clipped(&body, 9000)
+            if fetched.not_modified {
+                source = cached
+                    .ok_or("Conditional response without cached evidence.")?
+                    .source;
+                source.retrieved_at = Utc::now().to_rfc3339();
             } else {
-                content
-            };
-            if content.is_empty() {
-                return Err("No readable page content.".into());
+                let (title, content, date) = parse_page(&fetched.text);
+                let content = if content.is_empty() && !fetched.text.contains('<') {
+                    clipped(&fetched.text, 9000)
+                } else {
+                    content
+                };
+                if content.is_empty() {
+                    return Err("No readable page content.".into());
+                }
+                source.url = fetched.url.into();
+                if !title.is_empty() {
+                    source.title = title;
+                }
+                source.evidence = content;
+                source.published_at = date.or(source.published_at.take());
+                source.extracted = true;
             }
-            source.url = final_url.into();
-            if !title.is_empty() {
-                source.title = title;
+            if self.settings.cache_seconds > 0
+                && fetched.cacheable
+                && (fetched.etag.is_some() || fetched.last_modified.is_some())
+                && let Ok(mut pages) = self.pages.lock()
+            {
+                if pages.len() >= 32 {
+                    pages.clear();
+                }
+                pages.insert(
+                    cache_key,
+                    CachedPage {
+                        source: source.clone(),
+                        etag: fetched.etag,
+                        last_modified: fetched.last_modified,
+                        stored: Instant::now(),
+                    },
+                );
             }
-            source.evidence = content;
-            source.published_at = date.or(source.published_at.take());
-            source.extracted = true;
             Ok::<_, String>(())
         }
         .await;
@@ -960,6 +1081,27 @@ impl Engine {
     }
 }
 impl Report {
+    pub fn citation_warning(&self, answer: &str) -> Option<String> {
+        if self.sources.is_empty() {
+            return None;
+        }
+        let mut valid = false;
+        for (index, _) in answer.match_indices('[') {
+            let tail = &answer[index + 1..];
+            let Some((number, _)) = tail.split_once(']') else {
+                continue;
+            };
+            if let Ok(index) = number.parse::<usize>() {
+                if index == 0 || index > self.sources.len() {
+                    return Some(
+                        "The model referenced a source ID outside the retrieved evidence.".into(),
+                    );
+                }
+                valid = true;
+            }
+        }
+        (!valid).then(|| "The model did not provide numbered citations. Review the retrieved evidence before relying on the answer.".into())
+    }
     pub fn context(&self, budget: usize) -> serde_json::Value {
         let count = self.sources.len().min((budget / 300).max(1));
         let each = budget.saturating_sub(100) / count.max(1);
@@ -998,6 +1140,10 @@ mod tests {
         assert!(needs_retrieval("What is the latest Rust release?"));
         assert!(!needs_retrieval("Calculate today's 2 + 2"));
         assert!(!needs_retrieval("Search my password"));
+        assert!(!needs_retrieval("Check the actual local weekday and timezone today"));
+        assert_eq!(follow_up_query("What about Linux?", Some("Latest Rust release")).as_deref(), Some("Latest Rust release What about Linux?"));
+        assert!(follow_up_query("What about my password?", Some("Latest Rust release")).is_none());
+        assert!(follow_up_query("Summarize the answer", Some("Latest Rust release")).is_none());
         assert!(!eligible("Open http://127.0.0.1/foo"));
         let url = Url::parse("https://example.org/private/report").unwrap();
         assert!(!robots_allowed("User-agent: *\nDisallow: /private/", &url));
@@ -1040,6 +1186,54 @@ mod tests {
         assert!(errors.is_empty(), "{errors:?}");
         assert_eq!(hits[0].title, "Rust");
         assert!(public_url(&endpoint).is_err());
+        server.join().unwrap();
+    }
+    #[tokio::test]
+    async fn conditional_fetch_uses_validators_only_for_matching_url() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = Url::parse(&format!("http://{}/page", listener.local_addr().unwrap())).unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().unwrap();
+            let mut request = [0; 4096];
+            let size = socket.read(&mut request).unwrap();
+            assert!(
+                String::from_utf8_lossy(&request[..size])
+                    .to_ascii_lowercase()
+                    .contains("if-none-match: \"version1\"")
+            );
+            write!(
+                socket,
+                "HTTP/1.1 304 Not Modified\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+        });
+        let engine = Engine::new(Settings::default()).unwrap();
+        let cached = CachedPage {
+            source: Source {
+                url: url.to_string(),
+                title: "Fixture".into(),
+                evidence: "Version one".into(),
+                retrieved_at: Utc::now().to_rfc3339(),
+                published_at: None,
+                extracted: true,
+            },
+            etag: Some(reqwest::header::HeaderValue::from_static("\"version1\"")),
+            last_modified: None,
+            stored: Instant::now(),
+        };
+        let fetched = engine
+            .body(
+                &engine.local,
+                url,
+                false,
+                &["text/html"],
+                false,
+                Some(&cached),
+            )
+            .await
+            .unwrap();
+        assert!(fetched.not_modified);
         server.join().unwrap();
     }
     #[tokio::test]

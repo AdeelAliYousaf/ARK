@@ -133,6 +133,9 @@ mod tests {
             concurrency: 1,
         };
         memory.finish_monitor(&monitor, &report).unwrap();
+        assert!(report.citation_warning("Supported claim [1]").is_none());
+        assert!(report.citation_warning("Unsupported source [2]").is_some());
+        assert!(report.citation_warning("No citation").is_some());
         let baseline = memory.monitors().unwrap().remove(0);
         assert_eq!(baseline.changes, 0);
         report.sources[0].evidence = "second".into();
